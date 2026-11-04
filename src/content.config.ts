@@ -1,37 +1,33 @@
 import { defineCollection } from "astro:content";
-import { z } from "astro/zod";
 import { glob } from "astro/loaders";
-import config from "@/config";
+import { postSchema, momentSchema, specSchema, seriesSchema } from "shirones/collections";
 
-export const BLOG_PATH = "src/content/posts";
-
+/**
+ * Shirone content collections — inline schemas for full type safety and Astro
+ * typegen support (a schema hidden behind a helper call cannot be
+ * introspected). Edit the `base` paths if you moved the content directory;
+ * the schemas themselves come from the theme.
+ *
+ * Generated from the theme's `src/integration/collections.manifest.json`.
+ */
 const posts = defineCollection({
-  loader: glob({ pattern: "**/[^_]*.{md,mdx}", base: `./${BLOG_PATH}` }),
-  schema: ({ image }) =>
-    z.object({
-      author: z.string().default(config.site.author),
-      pubDatetime: z.date(),
-      modDatetime: z.date().optional().nullable(),
-      title: z.string(),
-      featured: z.boolean().optional(),
-      draft: z.boolean().optional(),
-      tags: z.array(z.string()).default(["others"]),
-      ogImage: image().or(z.string()).optional(),
-      description: z.string(),
-      canonicalURL: z.string().optional(),
-      hideEditPost: z.boolean().optional(),
-      timezone: z.string().optional(),
-    }),
+	loader: glob({ base: "./shirones/content/posts", pattern: "**/*.{md,mdx}" }),
+	schema: postSchema,
 });
 
-const pages = defineCollection({
-  loader: glob({ pattern: "**/[^_]*.{md,mdx}", base: "./src/content/pages" }),
-  schema: z.object({
-    title: z.string(),
-    description: z.string().optional(),
-    ogImage: z.string().optional(),
-    canonicalURL: z.string().optional(),
-  }),
+const moments = defineCollection({
+	loader: glob({ base: "./shirones/content/moments", pattern: "**/*.md" }),
+	schema: momentSchema,
 });
 
-export const collections = { posts, pages };
+const spec = defineCollection({
+	loader: glob({ base: "./shirones/content/spec", pattern: "**/*.{md,mdx}" }),
+	schema: specSchema,
+});
+
+const series = defineCollection({
+	loader: glob({ base: "./shirones/content/series", pattern: "**/*.md" }),
+	schema: seriesSchema,
+});
+
+export const collections = { posts, moments, spec, series } as const;
